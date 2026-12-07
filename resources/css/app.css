@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* LAZ Color Palette: White, Green, Gold */
+    --color-laz-green-50:  #f0fdf4;
+    --color-laz-green-100: #dcfce7;
+    --color-laz-green-200: #bbf7d0;
+    --color-laz-green-300: #86efac;
+    --color-laz-green-400: #4ade80;
+    --color-laz-green-500: #22c55e;
+    --color-laz-green-600: #16a34a;
+    --color-laz-green-700: #15803d;
+    --color-laz-green-800: #166534;
+    --color-laz-green-900: #14532d;
+
+    --color-laz-gold-50:   #fffbeb;
+    --color-laz-gold-100:  #fef3c7;
+    --color-laz-gold-200:  #fde68a;
+    --color-laz-gold-300:  #fcd34d;
+    --color-laz-gold-400:  #fbbf24;
+    --color-laz-gold-500:  #f59e0b;
+    --color-laz-gold-600:  #d97706;
+    --color-laz-gold-700:  #b45309;
+    --color-laz-gold-800:  #92400e;
+    --color-laz-gold-900:  #78350f;
+}

@@ -1,0 +1,74 @@
+@extends('layouts.app')
+@section('title', 'Catat Penyaluran')
+@section('page-title', 'Catat Penyaluran Dana')
+@section('content')
+<div class="max-w-2xl">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-7">
+        <form method="POST" action="{{ route('disbursements.store') }}" class="space-y-5">
+            @csrf
+            <div class="grid grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">No Bukti *</label>
+                    <input type="text" name="voucher_number" value="{{ old('voucher_number', $nextNo) }}" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none font-mono">
+                    @error('voucher_number')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Tanggal *</label>
+                    <input type="date" name="date" value="{{ old('date', date('Y-m-d')) }}" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Program *</label>
+                <select name="program_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
+                    <option value="">Pilih Program</option>
+                    @foreach($programs as $prog)
+                    <option value="{{ $prog->id }}" {{ old('program_id')==$prog->id?'selected':'' }}>{{ $prog->name }}</option>
+                    @endforeach
+                </select>
+                @error('program_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Jenis Akun Penyaluran *</label>
+                <select name="coa_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
+                    <option value="">Pilih Akun</option>
+                    @foreach($coas as $coa)
+                    <option value="{{ $coa->id }}" {{ old('coa_id')==$coa->id?'selected':'' }}>[{{ $coa->code }}] {{ $coa->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Nama Penerima *</label>
+                <input type="text" name="recipient_name" value="{{ old('recipient_name') }}" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Jumlah (Rp) *</label>
+                    <input type="number" name="amount" value="{{ old('amount') }}" min="1" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Cara Bayar *</label>
+                    <select name="payment_method" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
+                        <option value="tunai">Tunai</option>
+                        <option value="transfer">Transfer</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Keterangan</label>
+                <textarea name="description" rows="3"
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none resize-none">{{ old('description') }}</textarea>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <a href="{{ route('disbursements.index') }}"
+                   class="px-5 py-2.5 text-sm text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition font-medium">Batal</a>
+                <button type="submit"
+                        class="px-6 py-2.5 bg-yellow-400 hover:bg-yellow-500 text-green-900 text-sm rounded-xl transition font-semibold">Simpan Penyaluran</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
