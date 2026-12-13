@@ -13,12 +13,14 @@ class Transaction extends Model
 
     protected $fillable = [
         'receipt_number', 'type', 'date', 'coa_id', 'muzaki_id', 'program_id',
-        'amount', 'payment_method', 'description', 'classification', 'recorded_by'
+        'amount', 'payment_method', 'description', 'classification', 'recorded_by',
+        'verification_status', 'verified_by', 'verified_at', 'verification_note',
     ];
 
     protected $casts = [
-        'date'   => 'date',
-        'amount' => 'decimal:2',
+        'date'        => 'date',
+        'amount'      => 'decimal:2',
+        'verified_at' => 'datetime',
     ];
 
     public function coa(): BelongsTo
@@ -41,17 +43,64 @@ class Transaction extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
+    public function verifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
     public function allocations(): HasMany
     {
         return $this->hasMany(FundAllocation::class);
     }
 
+    public function scopeVerified($query)
+    {
+        return $query->where('verification_status', 'verified');
+    }
+
+    public function isPending(): bool
+    {
+        return ($this->verification_status ?? 'pending') === 'pending';
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->verification_status === 'verified';
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->verification_status === 'rejected';
+    }
+
+    public function getVerificationLabelAttribute(): string
+    {
+        return match ($this->verification_status) {
+            'verified' => 'Terverifikasi',
+            'rejected' => 'Ditolak',
+            default    => 'Menunggu Verifikasi',
+        };
+    }
+
+    public function getVerificationColorAttribute(): string
+    {
+        return match ($this->verification_status) {
+            'verified' => 'green',
+            'rejected' => 'red',
+            default    => 'yellow',
+        };
+    }
+
     /**
-     * Calculate & store allocations for a zakat/infaq transaction.
+     * Calculate & store allocations for a verified zakat/infaq transaction.
      */
     public function calculateAllocations(): void
     {
         $this->allocations()->delete();
+
+        if (! $this->isVerified()) {
+            return;
+        }
 
         $fundType = $this->coa->fund_type ?? 'infaq_terikat';
         $amount = (float) $this->amount;

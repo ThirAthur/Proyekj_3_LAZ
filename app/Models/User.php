@@ -6,15 +6,22 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'role_id'])]
+#[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasRoles;
+
+    public const ROLE_LABELS = [
+        'ketua'      => 'Kepala Lembaga',
+        'penghimpun' => 'Bagian Penghimpunan',
+        'penyalur'   => 'Bagian Pendayagunaan',
+        'keuangan'   => 'Bagian Keuangan',
+    ];
 
     protected function casts(): array
     {
@@ -24,17 +31,10 @@ class User extends Authenticatable
         ];
     }
 
-    public function role(): BelongsTo
+    public function getRoleLabelAttribute(): string
     {
-        return $this->belongsTo(Role::class);
-    }
+        $roleName = $this->getRoleNames()->first();
 
-    public function hasRole(string $role): bool
-    {
-        return $this->role?->name === $role;
+        return self::ROLE_LABELS[$roleName] ?? ($roleName ? ucfirst($roleName) : 'Admin');
     }
-
-    public function isKetua(): bool    { return $this->hasRole('ketua'); }
-    public function isPenghimpun(): bool { return $this->hasRole('penghimpun'); }
-    public function isPenyalur(): bool  { return $this->hasRole('penyalur'); }
 }

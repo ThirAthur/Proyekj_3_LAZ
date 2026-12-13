@@ -36,7 +36,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1.5">Kebutuhan Dana (Rp)</label>
-                <input type="number" name="target_fund" value="{{ old('target_fund', $program->target_fund) }}" min="0"
+                <input type="text" inputmode="decimal" data-rupiah-input name="target_fund" value="{{ old('target_fund', $program->target_fund) }}" placeholder="0,00"
                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
             </div>
             <div class="grid grid-cols-2 gap-5">

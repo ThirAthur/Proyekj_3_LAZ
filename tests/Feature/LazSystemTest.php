@@ -28,23 +28,27 @@ class LazSystemTest extends TestCase
     public function test_authenticated_pages_render_without_errors(): void
     {
         $ketua = User::where('email', 'ketua@lazbanjaran.id')->firstOrFail();
+        $penghimpun = User::where('email', 'penghimpun@lazbanjaran.id')->firstOrFail();
 
         $this->actingAs($ketua);
 
         $this->get('/')->assertStatus(200)->assertSee('Dashboard');
         $this->get('/transactions')->assertStatus(200)->assertSee('KM0001');
-        $this->get('/transactions/create')->assertStatus(200);
-        $this->get('/muzakis')->assertStatus(200)->assertSee('H. Dedi Suryadi');
         $this->get('/programs')->assertStatus(200)->assertSee('Program Pendidikan');
         $this->get('/disbursements')->assertStatus(200)->assertSee('KK0001');
         $this->get('/reports')->assertStatus(200);
         $this->get('/reports/lspd')->assertStatus(200)->assertSee('LAPORAN SUMBER DAN PENGGUNAAN DANA');
         $this->get('/reports/rekap')->assertStatus(200)->assertSee('Rekap Alokasi Dana');
+
+        $this->actingAs($penghimpun);
+        $this->get('/transactions/create')->assertStatus(200);
+        $this->get('/muzakis')->assertStatus(200)->assertSee('H. Dedi Suryadi');
     }
 
-    public function test_creating_zakat_transaction_calculates_allocations(): void
+    public function test_creating_zakat_transaction_calculates_allocations_after_verification(): void
     {
         $penghimpun = User::where('email', 'penghimpun@lazbanjaran.id')->firstOrFail();
+        $keuangan = User::where('email', 'keuangan@lazbanjaran.id')->firstOrFail();
         $zakatCoa = ChartOfAccount::where('code', '40100002')->firstOrFail();
 
         $this->actingAs($penghimpun);
@@ -61,7 +65,14 @@ class LazSystemTest extends TestCase
 
         $tx = Transaction::where('receipt_number', 'KM9999')->firstOrFail();
         $response->assertRedirect(route('transactions.show', $tx));
+        $this->assertEquals('pending', $tx->verification_status);
+        $this->assertEquals(0, $tx->allocations()->count());
 
+        $this->actingAs($keuangan)
+            ->post(route('transactions.verify', $tx))
+            ->assertRedirect();
+
+        $this->assertEquals('verified', $tx->fresh()->verification_status);
         $this->assertEquals(10, $tx->allocations()->count());
         $this->assertEquals(1000000.0, (float) $tx->allocations()->sum('amount'));
     }

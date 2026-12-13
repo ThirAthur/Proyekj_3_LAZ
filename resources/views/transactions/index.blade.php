@@ -21,6 +21,15 @@
             </select>
         </div>
         <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Status</label>
+            <select name="verification_status" class="px-3 py-2 rounded-xl border border-gray-200 text-sm focus:border-green-500 outline-none">
+                <option value="">Semua</option>
+                <option value="pending" {{ request('verification_status')=='pending'?'selected':'' }}>Menunggu Verifikasi</option>
+                <option value="verified" {{ request('verification_status')=='verified'?'selected':'' }}>Terverifikasi</option>
+                <option value="rejected" {{ request('verification_status')=='rejected'?'selected':'' }}>Ditolak</option>
+            </select>
+        </div>
+        <div>
             <label class="block text-xs font-medium text-gray-500 mb-1">Dari Tanggal</label>
             <input type="date" name="date_from" value="{{ request('date_from') }}"
                    class="px-3 py-2 rounded-xl border border-gray-200 text-sm focus:border-green-500 outline-none">
@@ -34,11 +43,13 @@
                 class="px-4 py-2 bg-green-700 text-white text-sm rounded-xl hover:bg-green-800 transition font-medium">Filter</button>
         <a href="{{ route('transactions.index') }}"
            class="px-4 py-2 bg-gray-100 text-gray-600 text-sm rounded-xl hover:bg-gray-200 transition font-medium">Reset</a>
+        @role('penghimpun')
         <a href="{{ route('transactions.create') }}"
            class="ml-auto px-4 py-2 bg-yellow-400 text-green-900 text-sm rounded-xl hover:bg-yellow-500 transition font-semibold flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Catat Penerimaan
         </a>
+        @endrole
     </form>
 </div>
 
@@ -54,6 +65,7 @@
                     <th class="px-5 py-3 text-left">Jenis Dana</th>
                     <th class="px-5 py-3 text-left">Keterangan</th>
                     <th class="px-5 py-3 text-left">Cara Bayar</th>
+                    <th class="px-5 py-3 text-left">Status</th>
                     <th class="px-5 py-3 text-right">Jumlah</th>
                     <th class="px-5 py-3 text-center">Aksi</th>
                 </tr>
@@ -76,6 +88,12 @@
                             {{ ucfirst($tx->payment_method) }}
                         </span>
                     </td>
+                    <td class="px-5 py-3">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold
+                            {{ $tx->verification_color === 'green' ? 'bg-green-100 text-green-700' : ($tx->verification_color === 'red' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700') }}">
+                            {{ $tx->verification_label }}
+                        </span>
+                    </td>
                     <td class="px-5 py-3 text-right font-bold text-green-700">
                         Rp {{ number_format($tx->amount, 0, ',', '.') }}
                     </td>
@@ -83,14 +101,18 @@
                         <div class="flex items-center justify-center gap-2">
                             <a href="{{ route('transactions.show', $tx) }}"
                                class="text-green-700 hover:text-green-900 font-medium text-xs hover:underline">Detail</a>
+                            @role('penghimpun')
+                            @if(! $tx->isVerified())
                             <a href="{{ route('transactions.edit', $tx) }}"
                                class="text-yellow-600 hover:text-yellow-800 font-medium text-xs hover:underline">Edit</a>
+                            @endif
+                            @endrole
                         </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="px-5 py-12 text-center text-gray-400">
+                    <td colspan="9" class="px-5 py-12 text-center text-gray-400">
                         <svg class="w-10 h-10 mx-auto mb-2 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4"/>
                         </svg>
