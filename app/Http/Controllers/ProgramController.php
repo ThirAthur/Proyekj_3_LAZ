@@ -27,6 +27,8 @@ class ProgramController extends Controller
 
     public function store(Request $request)
     {
+        $this->normalizeRupiahInput($request, 'target_fund');
+
         $data = $request->validate([
             'name'        => 'required|string|max:255',
             'category'    => 'required|in:pendidikan,dakwah,soskes,ekonomi,kemanusiaan,lainnya',
@@ -39,7 +41,7 @@ class ProgramController extends Controller
         ]);
 
         $data['proposed_by'] = auth()->id();
-        $data['status']      = auth()->user()->isKetua() ? 'approved' : 'pending_approval';
+        $data['status']      = auth()->user()->hasRole('ketua') ? 'approved' : 'pending_approval';
 
         if ($data['status'] === 'approved') {
             $data['approved_by'] = auth()->id();
@@ -68,6 +70,8 @@ class ProgramController extends Controller
 
     public function update(Request $request, Program $program)
     {
+        $this->normalizeRupiahInput($request, 'target_fund');
+
         $data = $request->validate([
             'name'        => 'required|string|max:255',
             'category'    => 'required|in:pendidikan,dakwah,soskes,ekonomi,kemanusiaan,lainnya',

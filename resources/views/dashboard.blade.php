@@ -61,7 +61,7 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     {{-- Program menunggu persetujuan --}}
-    @if(auth()->user()->isKetua() && $pendingPrograms->count())
+    @if(auth()->user()->hasRole('ketua') && $pendingPrograms->count())
     <div class="bg-white rounded-2xl p-6 shadow-sm border border-yellow-200">
         <div class="flex items-center gap-2 mb-4">
             <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-pulse"></span>
@@ -84,7 +84,7 @@
     @endif
 
     {{-- Transaksi terbaru --}}
-    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 {{ auth()->user()->isKetua() && $pendingPrograms->count() ? '' : 'lg:col-span-2' }}">
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 {{ auth()->user()->hasRole('ketua') && $pendingPrograms->count() ? '' : 'lg:col-span-2' }}">
         <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-semibold text-gray-700">Penerimaan Terbaru</h3>
             <a href="{{ route('transactions.index') }}" class="text-xs text-green-700 hover:underline font-medium">Lihat semua →</a>

@@ -30,11 +30,13 @@
         </div>
         <button type="submit" class="px-4 py-2 bg-green-700 text-white text-sm rounded-xl hover:bg-green-800 transition font-medium">Filter</button>
         <a href="{{ route('disbursements.index') }}" class="px-4 py-2 bg-gray-100 text-gray-600 text-sm rounded-xl hover:bg-gray-200 transition font-medium">Reset</a>
+        @role('penyalur')
         <a href="{{ route('disbursements.create') }}"
            class="ml-auto px-4 py-2 bg-yellow-400 text-green-900 text-sm rounded-xl hover:bg-yellow-500 transition font-semibold flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Catat Penyaluran
         </a>
+        @endrole
     </form>
 </div>
 
@@ -64,7 +66,9 @@
                     <td class="px-5 py-3 text-center">
                         <div class="flex items-center justify-center gap-2">
                             <a href="{{ route('disbursements.show', $d) }}" class="text-green-700 hover:underline text-xs font-medium">Detail</a>
+                            @role('penyalur')
                             <a href="{{ route('disbursements.edit', $d) }}" class="text-yellow-600 hover:underline text-xs font-medium">Edit</a>
+                            @endrole
                         </div>
                     </td>
                 </tr>

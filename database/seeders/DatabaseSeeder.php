@@ -6,20 +6,23 @@ use App\Models\ChartOfAccount;
 use App\Models\Disbursement;
 use App\Models\Muzaki;
 use App\Models\Program;
-use App\Models\Role;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Roles
-        $ketuaRole = Role::firstOrCreate(['name' => 'ketua'], ['label' => 'Kepala Lembaga']);
-        $penghimpunRole = Role::firstOrCreate(['name' => 'penghimpun'], ['label' => 'Bagian Penghimpunan']);
-        $penyalurRole = Role::firstOrCreate(['name' => 'penyalur'], ['label' => 'Bagian Pendayagunaan']);
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+
+        // 1. Roles (Spatie)
+        foreach (['ketua', 'penghimpun', 'penyalur', 'keuangan'] as $roleName) {
+            Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+        }
 
         // 2. Users (password: password)
         $ketua = User::firstOrCreate(
@@ -27,27 +30,36 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Ust. Ketua LAZ',
                 'password' => Hash::make('password'),
-                'role_id' => $ketuaRole->id,
             ]
         );
+        $ketua->syncRoles(['ketua']);
 
         $penghimpun = User::firstOrCreate(
             ['email' => 'penghimpun@lazbanjaran.id'],
             [
                 'name' => 'Petugas Penghimpunan',
                 'password' => Hash::make('password'),
-                'role_id' => $penghimpunRole->id,
             ]
         );
+        $penghimpun->syncRoles(['penghimpun']);
 
         $penyalur = User::firstOrCreate(
             ['email' => 'penyalur@lazbanjaran.id'],
             [
                 'name' => 'Petugas Pendayagunaan',
                 'password' => Hash::make('password'),
-                'role_id' => $penyalurRole->id,
             ]
         );
+        $penyalur->syncRoles(['penyalur']);
+
+        $keuangan = User::firstOrCreate(
+            ['email' => 'keuangan@lazbanjaran.id'],
+            [
+                'name' => 'Petugas Keuangan',
+                'password' => Hash::make('password'),
+            ]
+        );
+        $keuangan->syncRoles(['keuangan']);
 
         // 3. Chart of Accounts (COA)
         $coas = [
@@ -220,7 +232,11 @@ class DatabaseSeeder extends Seeder
             ];
 
             foreach ($samples as $sample) {
-                $tx = Transaction::create($sample);
+                $tx = Transaction::create(array_merge($sample, [
+                    'verification_status' => 'verified',
+                    'verified_by' => $keuangan->id,
+                    'verified_at' => now(),
+                ]));
                 $tx->calculateAllocations();
             }
         }

@@ -13,7 +13,7 @@ class TransactionController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Transaction::with(['muzaki', 'coa', 'recordedBy'])
+        $query = Transaction::with(['muzaki', 'coa', 'recordedBy', 'verifiedBy'])
             ->where('type', 'masuk');
 
         if ($request->filled('search')) {
@@ -27,6 +27,9 @@ class TransactionController extends Controller
         if ($request->filled('fund_type')) {
             $query->whereHas('coa', fn($c) => $c->where('fund_type', $request->fund_type));
         }
+        if ($request->filled('verification_status')) {
+            $query->where('verification_status', $request->verification_status);
+        }
         if ($request->filled('date_from')) {
             $query->whereDate('date', '>=', $request->date_from);
         }
@@ -35,7 +38,7 @@ class TransactionController extends Controller
         }
 
         $transactions = $query->latest('date')->paginate(20)->withQueryString();
-        $totalFiltered = $query->sum('amount');
+        $totalFiltered = (clone $query)->sum('amount');
 
         return view('transactions.index', compact('transactions', 'totalFiltered'));
     }
@@ -51,6 +54,8 @@ class TransactionController extends Controller
 
     public function store(Request $request)
     {
+        $this->normalizeRupiahInput($request, 'amount');
+
         $data = $request->validate([
             'receipt_number' => 'required|unique:transactions',
             'date'           => 'required|date',
@@ -70,25 +75,29 @@ class TransactionController extends Controller
             $data['muzaki_id'] = $muzaki->id;
         }
 
-        $data['type']        = 'masuk';
-        $data['recorded_by'] = auth()->id();
+        $data['type']                = 'masuk';
+        $data['recorded_by']         = auth()->id();
+        $data['verification_status'] = 'pending';
         unset($data['muzaki_name']);
 
         $transaction = Transaction::create($data);
-        $transaction->calculateAllocations();
 
         return redirect()->route('transactions.show', $transaction)
-            ->with('success', 'Transaksi berhasil dicatat.');
+            ->with('success', 'Transaksi berhasil dicatat dan menunggu verifikasi keuangan.');
     }
 
     public function show(Transaction $transaction)
     {
-        $transaction->load(['muzaki', 'coa', 'recordedBy', 'allocations', 'program']);
+        $transaction->load(['muzaki', 'coa', 'recordedBy', 'verifiedBy', 'allocations', 'program']);
         return view('transactions.show', compact('transaction'));
     }
 
     public function edit(Transaction $transaction)
     {
+        if ($transaction->isVerified()) {
+            abort(403, 'Transaksi yang sudah terverifikasi tidak dapat diubah.');
+        }
+
         $coas     = ChartOfAccount::where('type', 'penerimaan')->where('is_active', true)->get();
         $muzakis  = Muzaki::orderBy('name')->get();
         $programs = Program::where('status', 'approved')->orderBy('name')->get();
@@ -97,6 +106,12 @@ class TransactionController extends Controller
 
     public function update(Request $request, Transaction $transaction)
     {
+        if ($transaction->isVerified()) {
+            abort(403, 'Transaksi yang sudah terverifikasi tidak dapat diubah.');
+        }
+
+        $this->normalizeRupiahInput($request, 'amount');
+
         $data = $request->validate([
             'receipt_number' => 'required|unique:transactions,receipt_number,'.$transaction->id,
             'date'           => 'required|date',
@@ -109,6 +124,13 @@ class TransactionController extends Controller
             'classification' => 'nullable|string',
         ]);
 
+        if ($transaction->isRejected()) {
+            $data['verification_status'] = 'pending';
+            $data['verified_by']         = null;
+            $data['verified_at']         = null;
+            $data['verification_note']   = null;
+        }
+
         $transaction->update($data);
         $transaction->calculateAllocations();
 
@@ -118,10 +140,58 @@ class TransactionController extends Controller
 
     public function destroy(Transaction $transaction)
     {
+        if ($transaction->isVerified()) {
+            abort(403, 'Transaksi yang sudah terverifikasi tidak dapat dihapus.');
+        }
+
         $transaction->allocations()->delete();
         $transaction->delete();
         return redirect()->route('transactions.index')
             ->with('success', 'Transaksi berhasil dihapus.');
+    }
+
+    public function verify(Request $request, Transaction $transaction)
+    {
+        if ($transaction->isVerified()) {
+            return back()->with('error', 'Transaksi sudah terverifikasi.');
+        }
+
+        $request->validate([
+            'verification_note' => 'nullable|string',
+        ]);
+
+        $transaction->update([
+            'verification_status' => 'verified',
+            'verified_by'         => auth()->id(),
+            'verified_at'         => now(),
+            'verification_note'   => $request->input('verification_note'),
+        ]);
+
+        $transaction->calculateAllocations();
+
+        return back()->with('success', 'Transaksi berhasil diverifikasi.');
+    }
+
+    public function reject(Request $request, Transaction $transaction)
+    {
+        if ($transaction->isVerified()) {
+            return back()->with('error', 'Transaksi yang sudah terverifikasi tidak dapat ditolak.');
+        }
+
+        $request->validate([
+            'verification_note' => 'required|string',
+        ]);
+
+        $transaction->update([
+            'verification_status' => 'rejected',
+            'verified_by'         => auth()->id(),
+            'verified_at'         => now(),
+            'verification_note'   => $request->verification_note,
+        ]);
+
+        $transaction->allocations()->delete();
+
+        return back()->with('success', 'Transaksi ditolak.');
     }
 
     private function generateReceiptNumber(): string

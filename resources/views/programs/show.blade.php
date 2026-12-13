@@ -14,6 +14,7 @@
                     {{ $program->status_label }}
                 </span>
             </div>
+            @role('ketua')
             <div class="flex gap-2">
                 <a href="{{ route('programs.edit', $program) }}"
                    class="px-3.5 py-1.5 text-xs text-yellow-700 bg-yellow-100 hover:bg-yellow-200 rounded-xl font-semibold transition">Edit</a>
@@ -23,6 +24,7 @@
                     <button class="px-3.5 py-1.5 text-xs text-red-700 bg-red-100 hover:bg-red-200 rounded-xl font-semibold transition">Hapus</button>
                 </form>
             </div>
+            @endrole
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-3 gap-5 text-sm mb-5">
@@ -63,7 +65,7 @@
         @endif
 
         {{-- Approve / Reject (ketua only, pending) --}}
-        @if(auth()->user()->isKetua() && $program->status === 'pending_approval')
+        @if(auth()->user()->hasRole('ketua') && $program->status === 'pending_approval')
         <div class="border border-yellow-200 bg-yellow-50 rounded-xl p-4 flex items-center gap-4">
             <svg class="w-5 h-5 text-yellow-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>

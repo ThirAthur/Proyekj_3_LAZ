@@ -38,6 +38,8 @@ class DisbursementController extends Controller
 
     public function store(Request $request)
     {
+        $this->normalizeRupiahInput($request, 'amount');
+
         $data = $request->validate([
             'voucher_number' => 'required|unique:disbursements',
             'program_id'     => 'required|exists:programs,id',
@@ -72,6 +74,8 @@ class DisbursementController extends Controller
 
     public function update(Request $request, Disbursement $disbursement)
     {
+        $this->normalizeRupiahInput($request, 'amount');
+
         $data = $request->validate([
             'voucher_number' => 'required|unique:disbursements,voucher_number,'.$disbursement->id,
             'program_id'     => 'required|exists:programs,id',

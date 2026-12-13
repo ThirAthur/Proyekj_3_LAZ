@@ -14,13 +14,15 @@ class DashboardController extends Controller
         $year  = now()->year;
         $month = now()->month;
 
-        // Total penerimaan bulan ini
+        // Total penerimaan bulan ini (verified)
         $totalMasukBulan = Transaction::where('type', 'masuk')
+            ->verified()
             ->whereYear('date', $year)->whereMonth('date', $month)
             ->sum('amount');
 
-        // Total penerimaan tahun ini
+        // Total penerimaan tahun ini (verified)
         $totalMasukTahun = Transaction::where('type', 'masuk')
+            ->verified()
             ->whereYear('date', $year)->sum('amount');
 
         // Total penyaluran bulan ini
@@ -33,8 +35,9 @@ class DashboardController extends Controller
         // Saldo (penerimaan - penyaluran)
         $saldo = $totalMasukTahun - $totalKeluarTahun;
 
-        // Penerimaan per jenis dana bulan ini
+        // Penerimaan per jenis dana bulan ini (verified)
         $penerimaanPerJenis = Transaction::where('transactions.type', 'masuk')
+            ->where('transactions.verification_status', 'verified')
             ->whereYear('transactions.date', $year)->whereMonth('transactions.date', $month)
             ->join('chart_of_accounts', 'transactions.coa_id', '=', 'chart_of_accounts.id')
             ->select('chart_of_accounts.fund_type', DB::raw('SUM(transactions.amount) as total'))
@@ -46,6 +49,7 @@ class DashboardController extends Controller
         for ($i = 5; $i >= 0; $i--) {
             $m = now()->subMonths($i);
             $masuk  = Transaction::where('type', 'masuk')
+                ->verified()
                 ->whereYear('date', $m->year)->whereMonth('date', $m->month)->sum('amount');
             $keluar = Disbursement::whereYear('date', $m->year)->whereMonth('date', $m->month)->sum('amount');
             $chartData[] = [

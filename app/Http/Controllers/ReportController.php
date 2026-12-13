@@ -20,8 +20,9 @@ class ReportController extends Controller
         $year  = $request->input('year', now()->year);
         $month = $request->input('month', now()->month);
 
-        // Penerimaan per COA
+        // Penerimaan per COA (hanya transaksi terverifikasi)
         $penerimaan = Transaction::where('transactions.type', 'masuk')
+            ->where('transactions.verification_status', 'verified')
             ->whereYear('transactions.date', $year)->whereMonth('transactions.date', $month)
             ->join('chart_of_accounts', 'transactions.coa_id', '=', 'chart_of_accounts.id')
             ->select('chart_of_accounts.code', 'chart_of_accounts.name', 'chart_of_accounts.fund_type',
@@ -57,6 +58,7 @@ class ReportController extends Controller
         $month = $request->input('month', now()->month);
 
         $allocations = FundAllocation::join('transactions', 'fund_allocations.transaction_id', '=', 'transactions.id')
+            ->where('transactions.verification_status', 'verified')
             ->whereYear('transactions.date', $year)
             ->whereMonth('transactions.date', $month)
             ->select('fund_allocations.pos_name', 'fund_allocations.pos_key',

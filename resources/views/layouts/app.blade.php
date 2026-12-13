@@ -19,7 +19,7 @@
 
         {{-- Sidebar --}}
         <aside data-sidebar
-               class="fixed inset-y-0 left-0 z-30 w-64 bg-green-800 text-white transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:flex-shrink-0 flex flex-col">
+               class="fixed inset-y-0 left-0 z-30 w-64 h-screen bg-green-800 text-white transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:sticky lg:top-0 lg:flex-shrink-0 flex flex-col">
 
             {{-- Logo --}}
             <div class="flex items-center gap-3 px-6 py-5 border-b border-green-700">
@@ -46,9 +46,11 @@
                 <x-nav-link href="{{ route('transactions.index') }}" icon="arrow-down-tray" :active="request()->routeIs('transactions*')">
                     Penerimaan Dana
                 </x-nav-link>
+                @role('penghimpun')
                 <x-nav-link href="{{ route('muzakis.index') }}" icon="users" :active="request()->routeIs('muzakis*')">
                     Muzaki / Donatur
                 </x-nav-link>
+                @endrole
 
                 <div class="pt-4 pb-1">
                     <p class="px-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Penyaluran</p>
@@ -56,10 +58,13 @@
                 <x-nav-link href="{{ route('programs.index') }}" icon="clipboard-document-list" :active="request()->routeIs('programs*')">
                     Program
                 </x-nav-link>
+                @hasanyrole('ketua|penyalur|penghimpun')
                 <x-nav-link href="{{ route('disbursements.index') }}" icon="arrow-up-tray" :active="request()->routeIs('disbursements*')">
                     Penyaluran Dana
                 </x-nav-link>
+                @endhasanyrole
 
+                @hasanyrole('ketua|penghimpun|keuangan')
                 <div class="pt-4 pb-1">
                     <p class="px-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Laporan</p>
                 </div>
@@ -69,17 +74,18 @@
                 <x-nav-link href="{{ route('reports.rekap') }}" icon="table-cells" :active="request()->routeIs('reports.rekap')">
                     Rekap Alokasi
                 </x-nav-link>
+                @endhasanyrole
             </nav>
 
             {{-- User info --}}
-            <div class="border-t border-green-700 p-4">
+            <div class="border-t border-green-700 p-4 flex-shrink-0">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-full bg-yellow-400 flex items-center justify-center text-green-900 font-bold text-sm flex-shrink-0">
                         {{ substr(auth()->user()->name, 0, 1) }}
                     </div>
                     <div class="min-w-0">
                         <p class="text-sm font-medium truncate">{{ auth()->user()->name }}</p>
-                        <p class="text-green-400 text-xs truncate">{{ auth()->user()->role?->label ?? 'Admin' }}</p>
+                        <p class="text-green-400 text-xs truncate">{{ auth()->user()->role_label }}</p>
                     </div>
                 </div>
                 <form method="POST" action="{{ route('logout') }}" class="mt-3">
@@ -155,6 +161,53 @@
                     overlay.classList.add('hidden');
                 });
             }
+
+            // Format input Rupiah (1.000,00) tanpa spinner
+            const formatRupiah = (raw, padDecimals = false) => {
+                if (raw === null || raw === undefined) return '';
+                let str = String(raw).trim();
+                if (str === '') return '';
+
+                // Jika nilai awal dari server/DB berformat desimal titik (mis. 2000000.00)
+                if (/^\d+(\.\d{1,2})?$/.test(str)) {
+                    str = str.replace('.', ',');
+                }
+
+                // Sisakan angka dan koma
+                str = str.replace(/[^\d,]/g, '');
+                const parts = str.split(',');
+                let intPart = parts[0].replace(/^0+(?=\d)/, '');
+                if (intPart === '' && parts.length > 1) intPart = '0';
+                const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+                if (parts.length > 1) {
+                    const decPart = parts.slice(1).join('').slice(0, 2);
+                    return padDecimals
+                        ? formattedInt + ',' + decPart.padEnd(2, '0')
+                        : formattedInt + ',' + decPart;
+                }
+
+                return padDecimals && formattedInt !== ''
+                    ? formattedInt + ',00'
+                    : formattedInt;
+            };
+
+            document.querySelectorAll('[data-rupiah-input]').forEach((input) => {
+                if (input.value !== '') {
+                    input.value = formatRupiah(input.value, true);
+                }
+
+                input.addEventListener('input', () => {
+                    const formatted = formatRupiah(input.value, false);
+                    input.value = formatted;
+                });
+
+                input.addEventListener('blur', () => {
+                    if (input.value !== '') {
+                        input.value = formatRupiah(input.value, true);
+                    }
+                });
+            });
         });
     </script>
     @stack('scripts')
