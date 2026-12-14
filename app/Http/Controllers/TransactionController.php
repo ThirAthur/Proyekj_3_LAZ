@@ -45,7 +45,7 @@ class TransactionController extends Controller
 
     public function create()
     {
-        $coas    = ChartOfAccount::where('type', 'penerimaan')->where('is_active', true)->get();
+        $coas    = ChartOfAccount::where('type', 'penerimaan')->where('is_active', true)->orderBy('code')->get();
         $muzakis = Muzaki::orderBy('name')->get();
         $programs = Program::where('status', 'approved')->orderBy('name')->get();
         $nextNo  = $this->generateReceiptNumber();
@@ -98,7 +98,7 @@ class TransactionController extends Controller
             abort(403, 'Transaksi yang sudah terverifikasi tidak dapat diubah.');
         }
 
-        $coas     = ChartOfAccount::where('type', 'penerimaan')->where('is_active', true)->get();
+        $coas     = ChartOfAccount::where('type', 'penerimaan')->where('is_active', true)->orderBy('code')->get();
         $muzakis  = Muzaki::orderBy('name')->get();
         $programs = Program::where('status', 'approved')->orderBy('name')->get();
         return view('transactions.edit', compact('transaction', 'coas', 'muzakis', 'programs'));

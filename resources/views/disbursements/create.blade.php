@@ -29,15 +29,11 @@
                 </select>
                 @error('program_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Jenis Akun Penyaluran *</label>
-                <select name="coa_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
-                    <option value="">Pilih Akun</option>
-                    @foreach($coas as $coa)
-                    <option value="{{ $coa->id }}" {{ old('coa_id')==$coa->id?'selected':'' }}>[{{ $coa->code }}] {{ $coa->name }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <x-fund-classification-picker
+                mode="out"
+                :coas="$coas"
+                :selected-classification="old('classification', '')"
+                :selected-coa-id="old('coa_id', '')" />
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1.5">Nama Penerima *</label>
                 <input type="text" name="recipient_name" value="{{ old('recipient_name') }}" required

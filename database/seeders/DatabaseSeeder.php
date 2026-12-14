@@ -62,34 +62,8 @@ class DatabaseSeeder extends Seeder
         $keuangan->syncRoles(['keuangan']);
 
         // 3. Chart of Accounts (COA)
-        $coas = [
-            // Penerimaan
-            ['code' => '40100001', 'name' => 'Penerimaan Zakat Maal Perusahaan', 'type' => 'penerimaan', 'fund_type' => 'zakat'],
-            ['code' => '40100002', 'name' => 'Penerimaan Zakat Maal Individu', 'type' => 'penerimaan', 'fund_type' => 'zakat'],
-            ['code' => '40100003', 'name' => 'Penerimaan Zakat Fitrah', 'type' => 'penerimaan', 'fund_type' => 'zakat'],
-            ['code' => '40200001', 'name' => 'Penerimaan Infaq Umum', 'type' => 'penerimaan', 'fund_type' => 'infaq_umum'],
-            ['code' => '40300001', 'name' => 'Penerimaan Shadaqah Program Pendidikan', 'type' => 'penerimaan', 'fund_type' => 'infaq_terikat'],
-            ['code' => '40300002', 'name' => 'Penerimaan Shadaqah Program Dakwah', 'type' => 'penerimaan', 'fund_type' => 'infaq_terikat'],
-            ['code' => '40300003', 'name' => 'Penerimaan Shadaqah Program Soskes', 'type' => 'penerimaan', 'fund_type' => 'infaq_terikat'],
-            ['code' => '40300004', 'name' => 'Penerimaan Shadaqah Program Ekonomi', 'type' => 'penerimaan', 'fund_type' => 'infaq_terikat'],
-            ['code' => '40300005', 'name' => 'Penerimaan Kemanusiaan Umum', 'type' => 'penerimaan', 'fund_type' => 'infaq_terikat'],
-            ['code' => '40600002', 'name' => 'Penerimaan Infaq Titipan', 'type' => 'penerimaan', 'fund_type' => 'lainnya'],
-
-            // Penyaluran
-            ['code' => '50100100', 'name' => 'Penyaluran Zakat Fakir Miskin', 'type' => 'penyaluran', 'fund_type' => 'zakat'],
-            ['code' => '50100200', 'name' => 'Penyaluran Zakat Amil', 'type' => 'penyaluran', 'fund_type' => 'amil'],
-            ['code' => '50100600', 'name' => 'Penyaluran Zakat Fisabilillah', 'type' => 'penyaluran', 'fund_type' => 'zakat'],
-            ['code' => '50300100', 'name' => 'Penyaluran Shadaqah Program Pendidikan', 'type' => 'penyaluran', 'fund_type' => 'infaq_terikat'],
-            ['code' => '50300200', 'name' => 'Penyaluran Shadaqah Program Dakwah', 'type' => 'penyaluran', 'fund_type' => 'infaq_terikat'],
-            ['code' => '50300300', 'name' => 'Penyaluran Shadaqah Program Soskes', 'type' => 'penyaluran', 'fund_type' => 'infaq_terikat'],
-            ['code' => '50300400', 'name' => 'Penyaluran Shadaqah Program Ekonomi', 'type' => 'penyaluran', 'fund_type' => 'infaq_terikat'],
-            ['code' => '50300500', 'name' => 'Penyaluran Program Kemanusiaan', 'type' => 'penyaluran', 'fund_type' => 'infaq_terikat'],
-        ];
-
-        $coaModels = [];
-        foreach ($coas as $coa) {
-            $coaModels[$coa['code']] = ChartOfAccount::firstOrCreate(['code' => $coa['code']], $coa);
-        }
+        $this->call(ChartOfAccountSeeder::class);
+        $coaModels = ChartOfAccount::all()->keyBy('code');
 
         // 4. 5 Program Utama + Program Turunan
         $mainPrograms = [

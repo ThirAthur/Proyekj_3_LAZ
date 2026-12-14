@@ -21,6 +21,9 @@
             <div><p class="text-xs text-gray-400 mb-0.5">Jenis Akun</p><p class="font-medium">{{ $disbursement->coa?->name ?? '—' }}</p></div>
             <div><p class="text-xs text-gray-400 mb-0.5">Cara Bayar</p><p class="font-medium">{{ ucfirst($disbursement->payment_method) }}</p></div>
             <div><p class="text-xs text-gray-400 mb-0.5">Dicatat Oleh</p><p class="font-medium">{{ $disbursement->recordedBy?->name }}</p></div>
+            @if($disbursement->classification)
+            <div class="col-span-2"><p class="text-xs text-gray-400 mb-0.5">Klasifikasi</p><p class="font-medium">{{ $disbursement->classification }}</p></div>
+            @endif
             @if($disbursement->description)
             <div class="col-span-2"><p class="text-xs text-gray-400 mb-0.5">Keterangan</p><p class="font-medium">{{ $disbursement->description }}</p></div>
             @endif

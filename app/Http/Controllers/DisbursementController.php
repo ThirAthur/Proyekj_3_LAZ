@@ -31,7 +31,7 @@ class DisbursementController extends Controller
     public function create()
     {
         $programs = Program::where('status', 'approved')->orderBy('name')->get();
-        $coas     = ChartOfAccount::where('type', 'penyaluran')->where('is_active', true)->get();
+        $coas     = ChartOfAccount::where('type', 'penyaluran')->where('is_active', true)->orderBy('code')->get();
         $nextNo   = $this->generateVoucherNumber();
         return view('disbursements.create', compact('programs', 'coas', 'nextNo'));
     }
@@ -68,7 +68,7 @@ class DisbursementController extends Controller
     public function edit(Disbursement $disbursement)
     {
         $programs = Program::where('status', 'approved')->orderBy('name')->get();
-        $coas     = ChartOfAccount::where('type', 'penyaluran')->where('is_active', true)->get();
+        $coas     = ChartOfAccount::where('type', 'penyaluran')->where('is_active', true)->orderBy('code')->get();
         return view('disbursements.edit', compact('disbursement', 'programs', 'coas'));
     }
 

@@ -26,14 +26,11 @@
                     @endforeach
                 </select>
             </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Jenis Akun *</label>
-                <select name="coa_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
-                    @foreach($coas as $coa)
-                    <option value="{{ $coa->id }}" {{ $disbursement->coa_id==$coa->id?'selected':'' }}>[{{ $coa->code }}] {{ $coa->name }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <x-fund-classification-picker
+                mode="out"
+                :coas="$coas"
+                :selected-classification="old('classification', $disbursement->classification ?? '')"
+                :selected-coa-id="old('coa_id', $disbursement->coa_id)" />
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1.5">Nama Penerima *</label>
                 <input type="text" name="recipient_name" value="{{ old('recipient_name', $disbursement->recipient_name) }}" required
