@@ -10,6 +10,8 @@ use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RoleAccessAndVerificationTest extends TestCase
@@ -254,5 +256,58 @@ class RoleAccessAndVerificationTest extends TestCase
         ])->assertRedirect();
 
         $this->assertEquals(10000000.00, (float) Program::where('name', 'Program Format Rupiah')->firstOrFail()->target_fund);
+    }
+
+    public function test_optional_proof_upload_for_transactions_and_disbursements(): void
+    {
+        Storage::fake('public');
+
+        $coaIn = ChartOfAccount::where('type', 'penerimaan')->firstOrFail();
+        $coaOut = ChartOfAccount::where('type', 'penyaluran')->firstOrFail();
+        $program = Program::where('status', 'approved')->firstOrFail();
+
+        // Upload JPG pada penerimaan (penghimpun)
+        $jpg = UploadedFile::fake()->create('bukti-transfer.jpg', 100, 'image/jpeg');
+        $this->actingAs($this->penghimpun)->post(route('transactions.store'), [
+            'receipt_number' => 'KM7777',
+            'date' => now()->format('Y-m-d'),
+            'coa_id' => $coaIn->id,
+            'amount' => '500.000,00',
+            'payment_method' => 'transfer',
+            'proof_file' => $jpg,
+        ])->assertRedirect(route('transactions.index'));
+
+        $tx = Transaction::where('receipt_number', 'KM7777')->firstOrFail();
+        $this->assertNotNull($tx->proof_path);
+        Storage::disk('public')->assertExists($tx->proof_path);
+
+        // Upload PDF pada penyaluran (penyalur)
+        $pdf = UploadedFile::fake()->create('kwitansi.pdf', 200, 'application/pdf');
+        $this->actingAs($this->penyalur)->post(route('disbursements.store'), [
+            'voucher_number' => 'KK7777',
+            'program_id' => $program->id,
+            'coa_id' => $coaOut->id,
+            'recipient_name' => 'Mustahik Lampiran',
+            'amount' => '300.000,00',
+            'date' => now()->format('Y-m-d'),
+            'payment_method' => 'tunai',
+            'proof_file' => $pdf,
+        ])->assertRedirect(route('disbursements.index'));
+
+        $disb = Disbursement::where('voucher_number', 'KK7777')->firstOrFail();
+        $this->assertNotNull($disb->proof_path);
+        $this->assertTrue($disb->isProofPdf());
+        Storage::disk('public')->assertExists($disb->proof_path);
+
+        // Format selain jpg/jpeg/png/pdf ditolak validasi
+        $txt = UploadedFile::fake()->create('catatan.txt', 10, 'text/plain');
+        $this->actingAs($this->penghimpun)->post(route('transactions.store'), [
+            'receipt_number' => 'KM7778',
+            'date' => now()->format('Y-m-d'),
+            'coa_id' => $coaIn->id,
+            'amount' => '100.000,00',
+            'payment_method' => 'tunai',
+            'proof_file' => $txt,
+        ])->assertSessionHasErrors('proof_file');
     }
 }

@@ -138,6 +138,10 @@
                             </form>
                             @endif
                             @endrole
+                            @if($tx->proof_path)
+                            <a href="{{ $tx->proof_url }}" target="_blank"
+                               class="text-blue-600 hover:text-blue-800 font-medium text-xs hover:underline">Bukti</a>
+                            @endif
                             <a href="{{ route('transactions.show', $tx) }}"
                                class="text-green-700 hover:text-green-900 font-medium text-xs hover:underline">Detail</a>
                         </div>

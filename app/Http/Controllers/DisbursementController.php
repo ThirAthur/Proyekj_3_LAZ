@@ -50,9 +50,12 @@ class DisbursementController extends Controller
             'payment_method' => 'required|in:tunai,transfer',
             'description'    => 'nullable|string',
             'classification' => 'nullable|string',
+            'proof_file'     => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
         $data['recorded_by'] = auth()->id();
+        $data['proof_path']  = $this->storeProofFile($request, 'proofs/disbursements');
+        unset($data['proof_file']);
         Disbursement::create($data);
 
         return redirect()->route('disbursements.index')
@@ -86,8 +89,11 @@ class DisbursementController extends Controller
             'payment_method' => 'required|in:tunai,transfer',
             'description'    => 'nullable|string',
             'classification' => 'nullable|string',
+            'proof_file'     => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
+        $data['proof_path'] = $this->storeProofFile($request, 'proofs/disbursements', $disbursement->proof_path);
+        unset($data['proof_file']);
         $disbursement->update($data);
         return redirect()->route('disbursements.show', $disbursement)
             ->with('success', 'Penyaluran berhasil diperbarui.');

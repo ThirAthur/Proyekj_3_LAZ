@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasProofFile;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,12 +10,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Transaction extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, HasProofFile;
 
     protected $fillable = [
         'receipt_number', 'type', 'date', 'coa_id', 'muzaki_id', 'program_id',
-        'amount', 'payment_method', 'description', 'classification', 'recorded_by',
-        'verification_status', 'verified_by', 'verified_at', 'verification_note',
+        'amount', 'payment_method', 'description', 'classification', 'proof_path',
+        'recorded_by', 'verification_status', 'verified_by', 'verified_at', 'verification_note',
     ];
 
     protected $casts = [

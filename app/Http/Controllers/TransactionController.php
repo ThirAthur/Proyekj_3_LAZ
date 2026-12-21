@@ -67,6 +67,7 @@ class TransactionController extends Controller
             'payment_method' => 'required|in:tunai,transfer',
             'description'    => 'nullable|string',
             'classification' => 'nullable|string',
+            'proof_file'     => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
         // Auto-create muzaki if name given but no id
@@ -78,7 +79,8 @@ class TransactionController extends Controller
         $data['type']                = 'masuk';
         $data['recorded_by']         = auth()->id();
         $data['verification_status'] = 'pending';
-        unset($data['muzaki_name']);
+        $data['proof_path']          = $this->storeProofFile($request, 'proofs/transactions');
+        unset($data['muzaki_name'], $data['proof_file']);
 
         $transaction = Transaction::create($data);
 
@@ -122,6 +124,7 @@ class TransactionController extends Controller
             'payment_method' => 'required|in:tunai,transfer',
             'description'    => 'nullable|string',
             'classification' => 'nullable|string',
+            'proof_file'     => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
         if ($transaction->isRejected()) {
@@ -130,6 +133,9 @@ class TransactionController extends Controller
             $data['verified_at']         = null;
             $data['verification_note']   = null;
         }
+
+        $data['proof_path'] = $this->storeProofFile($request, 'proofs/transactions', $transaction->proof_path);
+        unset($data['proof_file']);
 
         $transaction->update($data);
         $transaction->calculateAllocations();

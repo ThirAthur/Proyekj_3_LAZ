@@ -121,6 +121,28 @@
         @endrole
     </div>
 
+    {{-- Bukti Lampiran --}}
+    @if($transaction->proof_path)
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-7">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold text-gray-700">Bukti Lampiran</h3>
+            <a href="{{ $transaction->proof_url }}" target="_blank"
+               class="text-xs font-semibold text-green-700 hover:underline">Buka di tab baru &rarr;</a>
+        </div>
+        @if($transaction->isProofPdf())
+            <a href="{{ $transaction->proof_url }}" target="_blank"
+               class="inline-flex items-center gap-2 px-4 py-2.5 bg-red-50 text-red-700 rounded-xl text-sm font-semibold hover:bg-red-100 transition">
+                Lihat Dokumen PDF
+            </a>
+        @else
+            <a href="{{ $transaction->proof_url }}" target="_blank">
+                <img src="{{ $transaction->proof_url }}" alt="Bukti Transaksi {{ $transaction->receipt_number }}"
+                     class="max-h-96 rounded-xl border border-gray-200 object-contain">
+            </a>
+        @endif
+    </div>
+    @endif
+
     {{-- Alokasi dana --}}
     @if($transaction->allocations->count())
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-7">

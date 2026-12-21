@@ -39,5 +39,26 @@
         </div>
         @endrole
     </div>
+
+    @if($disbursement->proof_path)
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-7 mt-5">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold text-gray-700">Bukti Lampiran</h3>
+            <a href="{{ $disbursement->proof_url }}" target="_blank"
+               class="text-xs font-semibold text-green-700 hover:underline">Buka di tab baru &rarr;</a>
+        </div>
+        @if($disbursement->isProofPdf())
+            <a href="{{ $disbursement->proof_url }}" target="_blank"
+               class="inline-flex items-center gap-2 px-4 py-2.5 bg-red-50 text-red-700 rounded-xl text-sm font-semibold hover:bg-red-100 transition">
+                Lihat Dokumen PDF
+            </a>
+        @else
+            <a href="{{ $disbursement->proof_url }}" target="_blank">
+                <img src="{{ $disbursement->proof_url }}" alt="Bukti Penyaluran {{ $disbursement->voucher_number }}"
+                     class="max-h-96 rounded-xl border border-gray-200 object-contain">
+            </a>
+        @endif
+    </div>
+    @endif
 </div>
 @endsection
