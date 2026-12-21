@@ -37,9 +37,12 @@ Route::middleware('auth')->group(function () {
         Route::resource('transactions', TransactionController::class)->only(['index', 'show']);
     });
 
-    // Muzaki/Donatur: hanya penghimpun
+    // Muzaki/Donatur: kelola hanya penghimpun, lihat semua role
     Route::middleware('role:penghimpun')->group(function () {
-        Route::resource('muzakis', MuzakiController::class);
+        Route::resource('muzakis', MuzakiController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+    });
+    Route::middleware('role:ketua|penghimpun|penyalur|keuangan')->group(function () {
+        Route::resource('muzakis', MuzakiController::class)->only(['index', 'show']);
     });
 
     // Program: semua role boleh melihat & mengajukan; ketua mengelola & approve/reject

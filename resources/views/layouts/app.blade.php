@@ -46,11 +46,9 @@
                 <x-nav-link href="{{ route('transactions.index') }}" icon="arrow-down-tray" :active="request()->routeIs('transactions*')">
                     Penerimaan Dana
                 </x-nav-link>
-                @role('penghimpun')
                 <x-nav-link href="{{ route('muzakis.index') }}" icon="users" :active="request()->routeIs('muzakis*')">
                     Muzaki / Donatur
                 </x-nav-link>
-                @endrole
 
                 <div class="pt-4 pb-1">
                     <p class="px-3 text-xs font-semibold text-green-400 uppercase tracking-wider">Penyaluran</p>

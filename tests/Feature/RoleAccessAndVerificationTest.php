@@ -194,11 +194,18 @@ class RoleAccessAndVerificationTest extends TestCase
             $this->actingAs($user)->get(route('disbursements.edit', $disbursement))->assertForbidden();
         }
 
-        // Muzaki: only penghimpun
-        $this->actingAs($this->penghimpun)->get(route('muzakis.index'))->assertOk();
+        // Muzaki: semua role bisa melihat (index & show), hanya penghimpun yang bisa mengelola
+        foreach ([$this->ketua, $this->penghimpun, $this->penyalur, $this->keuangan] as $user) {
+            $this->actingAs($user)->get(route('muzakis.index'))->assertOk();
+            $this->actingAs($user)->get(route('muzakis.show', $muzaki))->assertOk();
+        }
+        $this->actingAs($this->penghimpun)->get(route('muzakis.create'))->assertOk();
         foreach ([$this->ketua, $this->penyalur, $this->keuangan] as $user) {
-            $this->actingAs($user)->get(route('muzakis.index'))->assertForbidden();
-            $this->actingAs($user)->get(route('muzakis.show', $muzaki))->assertForbidden();
+            $this->actingAs($user)->get(route('muzakis.create'))->assertForbidden();
+            $this->actingAs($user)->post(route('muzakis.store'), ['name' => 'Test', 'type' => 'individu'])->assertForbidden();
+            $this->actingAs($user)->get(route('muzakis.edit', $muzaki))->assertForbidden();
+            $this->actingAs($user)->put(route('muzakis.update', $muzaki), ['name' => 'Test', 'type' => 'individu'])->assertForbidden();
+            $this->actingAs($user)->delete(route('muzakis.destroy', $muzaki))->assertForbidden();
         }
 
         // Reports: ketua, penghimpun, keuangan; penyalur forbidden

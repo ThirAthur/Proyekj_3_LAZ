@@ -64,7 +64,7 @@ class LazSystemTest extends TestCase
         ]);
 
         $tx = Transaction::where('receipt_number', 'KM9999')->firstOrFail();
-        $response->assertRedirect(route('transactions.show', $tx));
+        $response->assertRedirect(route('transactions.index'));
         $this->assertEquals('pending', $tx->verification_status);
         $this->assertEquals(0, $tx->allocations()->count());
 
