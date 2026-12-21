@@ -65,6 +65,9 @@
                     <td class="px-5 py-3 text-right font-bold text-yellow-600">Rp {{ number_format($d->amount, 0, ',', '.') }}</td>
                     <td class="px-5 py-3 text-center">
                         <div class="flex items-center justify-center gap-2">
+                            @if($d->proof_path)
+                            <a href="{{ $d->proof_url }}" target="_blank" class="text-blue-600 hover:underline text-xs font-medium">Bukti</a>
+                            @endif
                             <a href="{{ route('disbursements.show', $d) }}" class="text-green-700 hover:underline text-xs font-medium">Detail</a>
                             @role('penyalur')
                             <a href="{{ route('disbursements.edit', $d) }}" class="text-yellow-600 hover:underline text-xs font-medium">Edit</a>

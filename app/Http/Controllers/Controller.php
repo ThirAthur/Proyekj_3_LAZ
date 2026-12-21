@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 abstract class Controller
 {
@@ -42,5 +43,21 @@ abstract class Controller
         if ($normalized !== []) {
             $request->merge($normalized);
         }
+    }
+
+    /**
+     * Store an optional uploaded proof file (JPG, JPEG, PNG, PDF) on the public disk.
+     */
+    protected function storeProofFile(Request $request, string $directory, ?string $existingPath = null): ?string
+    {
+        if (! $request->hasFile('proof_file')) {
+            return $existingPath;
+        }
+
+        if ($existingPath) {
+            Storage::disk('public')->delete($existingPath);
+        }
+
+        return Storage::disk('public')->putFile($directory, $request->file('proof_file'));
     }
 }

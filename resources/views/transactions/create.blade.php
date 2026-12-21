@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-2xl">
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-7">
-        <form method="POST" action="{{ route('transactions.store') }}" class="space-y-5">
+        <form method="POST" action="{{ route('transactions.store') }}" enctype="multipart/form-data" class="space-y-5">
             @csrf
 
             <div class="grid grid-cols-2 gap-5">
@@ -64,6 +64,14 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1.5">Keterangan</label>
                 <textarea name="description" rows="3" placeholder="Contoh: PEN. INFAQ UMUM AN H DEDI S"
                           class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 focus:ring-2 focus:ring-green-100 outline-none resize-none">{{ old('description') }}</textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Bukti Transaksi (Opsional)</label>
+                <input type="file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf"
+                       class="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100 border border-gray-300 rounded-xl p-1.5">
+                <p class="text-xs text-gray-400 mt-1">Format: JPG, JPEG, PNG, atau PDF (maks. 5 MB).</p>
+                @error('proof_file')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-2">
