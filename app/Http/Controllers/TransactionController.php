@@ -82,8 +82,8 @@ class TransactionController extends Controller
 
         $transaction = Transaction::create($data);
 
-        return redirect()->route('transactions.show', $transaction)
-            ->with('success', 'Transaksi berhasil dicatat dan menunggu verifikasi keuangan.');
+        return redirect()->route('transactions.index')
+            ->with('success', 'Transaksi '.$transaction->receipt_number.' berhasil dicatat dan menunggu verifikasi keuangan.');
     }
 
     public function show(Transaction $transaction)
@@ -134,8 +134,8 @@ class TransactionController extends Controller
         $transaction->update($data);
         $transaction->calculateAllocations();
 
-        return redirect()->route('transactions.show', $transaction)
-            ->with('success', 'Transaksi berhasil diperbarui.');
+        return redirect()->route('transactions.index')
+            ->with('success', 'Transaksi '.$transaction->receipt_number.' berhasil diperbarui.');
     }
 
     public function destroy(Transaction $transaction)

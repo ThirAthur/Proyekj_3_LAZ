@@ -25,6 +25,7 @@
             <div class="col-span-2"><p class="text-xs text-gray-400 mb-0.5">Alamat</p><p class="font-medium">{{ $muzaki->address }}</p></div>
             @endif
         </div>
+        @role('penghimpun')
         <div class="mt-5 pt-5 border-t border-gray-100 flex justify-end gap-3">
             <a href="{{ route('muzakis.edit', $muzaki) }}"
                class="px-4 py-2 text-xs font-semibold text-yellow-700 bg-yellow-100 hover:bg-yellow-200 rounded-xl transition">Edit</a>
@@ -33,6 +34,7 @@
                 <button class="px-4 py-2 text-xs font-semibold text-red-700 bg-red-100 hover:bg-red-200 rounded-xl transition">Hapus</button>
             </form>
         </div>
+        @endrole
     </div>
     @if($muzaki->transactions->count())
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-7">

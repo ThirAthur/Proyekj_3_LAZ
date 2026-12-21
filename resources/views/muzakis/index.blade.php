@@ -9,11 +9,13 @@
                    class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:border-green-500 outline-none">
         </div>
         <button type="submit" class="px-4 py-2 bg-green-700 text-white text-sm rounded-xl font-medium hover:bg-green-800 transition">Cari</button>
+        @role('penghimpun')
         <a href="{{ route('muzakis.create') }}"
            class="ml-auto px-4 py-2 bg-yellow-400 text-green-900 text-sm rounded-xl font-semibold hover:bg-yellow-500 transition flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Tambah Muzaki
         </a>
+        @endrole
     </form>
 </div>
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -42,7 +44,9 @@
                     <td class="px-5 py-3 text-center">
                         <div class="flex items-center justify-center gap-2">
                             <a href="{{ route('muzakis.show', $m) }}" class="text-green-700 hover:underline text-xs font-medium">Detail</a>
+                            @role('penghimpun')
                             <a href="{{ route('muzakis.edit', $m) }}" class="text-yellow-600 hover:underline text-xs font-medium">Edit</a>
+                            @endrole
                         </div>
                     </td>
                 </tr>
