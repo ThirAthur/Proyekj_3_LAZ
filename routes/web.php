@@ -7,6 +7,7 @@ use App\Http\Controllers\MuzakiController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\LspdController;
 use Illuminate\Support\Facades\Route;
 
 // Auth
@@ -60,7 +61,7 @@ Route::middleware('auth')->group(function () {
     // Laporan: ketua, penghimpun, keuangan
     Route::middleware('role:ketua|penghimpun|keuangan')->group(function () {
         Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('reports/lspd', [ReportController::class, 'lspd'])->name('reports.lspd');
+        Route::get('reports/lspd', [LspdController::class, 'index'])->name('reports.lspd');
         Route::get('reports/rekap', [ReportController::class, 'rekap'])->name('reports.rekap');
     });
 });
