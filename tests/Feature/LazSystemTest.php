@@ -73,7 +73,7 @@ class LazSystemTest extends TestCase
             ->assertRedirect();
 
         $this->assertEquals('verified', $tx->fresh()->verification_status);
-        $this->assertEquals(10, $tx->allocations()->count());
+        $this->assertEquals(13, $tx->allocations()->count());
         $this->assertEquals(1000000.0, (float) $tx->allocations()->sum('amount'));
     }
 

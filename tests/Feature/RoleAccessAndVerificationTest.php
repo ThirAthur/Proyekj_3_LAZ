@@ -310,4 +310,61 @@ class RoleAccessAndVerificationTest extends TestCase
             'proof_file' => $txt,
         ])->assertSessionHasErrors('proof_file');
     }
+
+    public function test_allocations_follow_persentase_penerimaan_rules(): void
+    {
+        $infaqUmumCoa = ChartOfAccount::where('code', '40200001')->firstOrFail();
+        $zakatFitrahCoa = ChartOfAccount::where('code', '40100003')->firstOrFail();
+        $kemanusiaanCoa = ChartOfAccount::where('code', '40300005.2')->firstOrFail();
+
+        // 1. Infaq Umum -> 13 pos (sama dengan Zakat Maal di PERSENTASE PENERIMAAN)
+        $txInfaq = Transaction::create([
+            'receipt_number' => 'KM6001',
+            'type' => 'masuk',
+            'date' => now(),
+            'coa_id' => $infaqUmumCoa->id,
+            'amount' => 400000,
+            'payment_method' => 'tunai',
+            'classification' => 'INFAQ UMUM',
+            'recorded_by' => $this->penghimpun->id,
+            'verification_status' => 'verified',
+        ]);
+        $txInfaq->calculateAllocations();
+        $this->assertCount(13, $txInfaq->allocations);
+        $this->assertEquals(12000.0, (float) $txInfaq->allocations()->where('pos_key', 'sabilillah_pc_persis')->value('amount'));
+        $this->assertEquals(400000.0, (float) $txInfaq->allocations()->sum('amount'));
+
+        // 2. Zakat Fitrah -> 100% Program
+        $txFitrah = Transaction::create([
+            'receipt_number' => 'KM6002',
+            'type' => 'masuk',
+            'date' => now(),
+            'coa_id' => $zakatFitrahCoa->id,
+            'amount' => 100000,
+            'payment_method' => 'tunai',
+            'classification' => 'DAKWAH/ZAKAT FITRAH',
+            'recorded_by' => $this->penghimpun->id,
+            'verification_status' => 'verified',
+        ]);
+        $txFitrah->calculateAllocations();
+        $this->assertCount(1, $txFitrah->allocations);
+        $this->assertEquals(100000.0, (float) $txFitrah->allocations()->where('pos_key', 'program')->value('amount'));
+
+        // 3. Kemanusiaan Umum -> 90% Program / 10% OPS
+        $txKemanusiaan = Transaction::create([
+            'receipt_number' => 'KM6003',
+            'type' => 'masuk',
+            'date' => now(),
+            'coa_id' => $kemanusiaanCoa->id,
+            'amount' => 250000,
+            'payment_method' => 'tunai',
+            'classification' => 'KEMANUSIAAN UMUM',
+            'recorded_by' => $this->penghimpun->id,
+            'verification_status' => 'verified',
+        ]);
+        $txKemanusiaan->calculateAllocations();
+        $this->assertCount(2, $txKemanusiaan->allocations);
+        $this->assertEquals(225000.0, (float) $txKemanusiaan->allocations()->where('pos_key', 'program')->value('amount'));
+        $this->assertEquals(25000.0, (float) $txKemanusiaan->allocations()->where('pos_key', 'ops')->value('amount'));
+    }
 }
