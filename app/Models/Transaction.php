@@ -13,7 +13,7 @@ class Transaction extends Model
     use SoftDeletes, HasProofFile;
 
     protected $fillable = [
-        'receipt_number', 'type', 'date', 'coa_id', 'muzaki_id', 'program_id',
+        'receipt_number', 'type', 'date', 'coa_id', 'muzaki_id', 'donor_nik', 'program_id',
         'amount', 'payment_method', 'description', 'classification', 'proof_path',
         'recorded_by', 'verification_status', 'verified_by', 'verified_at', 'verification_note',
     ];

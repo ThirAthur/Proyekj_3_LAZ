@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('disbursements', DisbursementController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
     });
     Route::middleware('role:ketua|penyalur|penghimpun')->group(function () {
+        Route::get('disbursements-export', [DisbursementController::class, 'export'])->name('disbursements.export');
         Route::resource('disbursements', DisbursementController::class)->only(['index', 'show']);
     });
 

@@ -30,6 +30,11 @@
         </div>
         <button type="submit" class="px-4 py-2 bg-green-700 text-white text-sm rounded-xl hover:bg-green-800 transition font-medium">Filter</button>
         <a href="{{ route('disbursements.index') }}" class="px-4 py-2 bg-gray-100 text-gray-600 text-sm rounded-xl hover:bg-gray-200 transition font-medium">Reset</a>
+        <a href="{{ route('disbursements.export', request()->query()) }}"
+           class="px-4 py-2 bg-green-50 text-green-800 border border-green-300 text-sm rounded-xl hover:bg-green-100 transition font-semibold flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+            Download Excel
+        </a>
         @role('penyalur')
         <a href="{{ route('disbursements.create') }}"
            class="ml-auto px-4 py-2 bg-yellow-400 text-green-900 text-sm rounded-xl hover:bg-yellow-500 transition font-semibold flex items-center gap-2">

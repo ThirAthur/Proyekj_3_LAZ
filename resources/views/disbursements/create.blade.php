@@ -2,7 +2,7 @@
 @section('title', 'Catat Penyaluran')
 @section('page-title', 'Catat Penyaluran Dana')
 @section('content')
-<div class="max-w-2xl">
+<div class="max-w-3xl">
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-7">
         <form method="POST" action="{{ route('disbursements.store') }}" enctype="multipart/form-data" class="space-y-5">
             @csrf
@@ -14,31 +14,43 @@
                     @error('voucher_number')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Tanggal *</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Tanggal Penyerahan *</label>
                     <input type="date" name="date" value="{{ old('date', date('Y-m-d')) }}" required
                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
                 </div>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Program *</label>
+                    <select name="program_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
+                        <option value="">Pilih Program</option>
+                        @foreach($programs as $prog)
+                        <option value="{{ $prog->id }}" {{ old('program_id')==$prog->id?'selected':'' }}>{{ $prog->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('program_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Kode Program</label>
+                    <input type="text" name="program_code" value="{{ old('program_code') }}" maxlength="50"
+                           placeholder="Contoh: PRG-01"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none font-mono">
+                </div>
+            </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Program *</label>
-                <select name="program_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
-                    <option value="">Pilih Program</option>
-                    @foreach($programs as $prog)
-                    <option value="{{ $prog->id }}" {{ old('program_id')==$prog->id?'selected':'' }}>{{ $prog->name }}</option>
-                    @endforeach
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Tipe Program</label>
+                <select name="program_type" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
+                    <option value="">— Pilih Tipe Program —</option>
+                    <option value="langsung" {{ old('program_type') === 'langsung' ? 'selected' : '' }}>Langsung</option>
+                    <option value="tidak_langsung" {{ old('program_type') === 'tidak_langsung' ? 'selected' : '' }}>Tidak Langsung</option>
                 </select>
-                @error('program_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
             <x-fund-classification-picker
                 mode="out"
                 :coas="$coas"
                 :selected-classification="old('classification', '')"
                 :selected-coa-id="old('coa_id', '')" />
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1.5">Nama Penerima *</label>
-                <input type="text" name="recipient_name" value="{{ old('recipient_name') }}" required
-                       class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 outline-none">
-            </div>
+            @include('disbursements._mustahik-fields')
             <div class="grid grid-cols-2 gap-5">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">Jumlah (Rp) *</label>

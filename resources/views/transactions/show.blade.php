@@ -33,6 +33,10 @@
                 <p class="font-medium text-gray-800">{{ $transaction->muzaki?->name ?? '—' }}</p>
             </div>
             <div>
+                <p class="text-xs text-gray-400 mb-0.5">NIK Donatur</p>
+                <p class="font-medium font-mono text-gray-800">{{ $transaction->donor_nik ?: ($transaction->muzaki?->identity_number ?: '—') }}</p>
+            </div>
+            <div>
                 <p class="text-xs text-gray-400 mb-0.5">Jenis Akun</p>
                 <p class="font-medium text-gray-800">{{ $transaction->coa?->name ?? '—' }}</p>
             </div>
