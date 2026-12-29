@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login – LAZ Persis KLP Banjaran</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/lazpersis-logo.jpg') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -13,13 +14,11 @@
     <div class="w-full max-w-md">
         {{-- Logo / Brand --}}
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-yellow-400 shadow-xl mb-4">
-                <svg class="w-9 h-9 text-green-900" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
-                </svg>
+            <div class="inline-block rounded-2xl overflow-hidden bg-black px-4 py-2.5 shadow-xl ring-2 ring-yellow-400/70 mb-4">
+                <img src="{{ asset('images/lazpersis-logo.jpg') }}" alt="Logo LAZ Persis" class="h-14 w-auto object-contain mx-auto">
             </div>
             <h1 class="text-2xl font-bold text-white">LAZ Persis KLP Banjaran</h1>
-            <p class="text-green-300 text-sm mt-1">Sistem Pengelolaan Zakat & Infaq</p>
+            <p class="text-yellow-300 text-sm font-medium mt-1">Sistem Pengelolaan Zakat, Infaq, &amp; Sedekah</p>
         </div>
 
         {{-- Card --}}
