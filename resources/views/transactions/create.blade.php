@@ -44,6 +44,14 @@
                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 focus:ring-2 focus:ring-green-100 outline-none">
             </div>
 
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">NIK Donatur <span class="text-xs font-normal text-gray-400">(Opsional)</span></label>
+                <input type="text" name="donor_nik" value="{{ old('donor_nik') }}" maxlength="20"
+                       placeholder="Contoh: 3204xxxxxxxxxxxx (boleh dikosongkan)"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-green-500 focus:ring-2 focus:ring-green-100 outline-none font-mono">
+                @error('donor_nik')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+
             <div class="grid grid-cols-2 gap-5">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">Jumlah (Rp) *</label>

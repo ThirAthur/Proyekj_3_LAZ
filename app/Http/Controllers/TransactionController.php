@@ -62,6 +62,7 @@ class TransactionController extends Controller
             'coa_id'         => 'required|exists:chart_of_accounts,id',
             'muzaki_id'      => 'nullable|exists:muzakis,id',
             'muzaki_name'    => 'nullable|string|max:255',
+            'donor_nik'      => 'nullable|string|max:20',
             'program_id'     => 'nullable|exists:programs,id',
             'amount'         => 'required|numeric|min:1',
             'payment_method' => 'required|in:tunai,transfer',
@@ -72,7 +73,10 @@ class TransactionController extends Controller
 
         // Auto-create muzaki if name given but no id
         if (empty($data['muzaki_id']) && !empty($data['muzaki_name'])) {
-            $muzaki = Muzaki::firstOrCreate(['name' => $data['muzaki_name']]);
+            $muzaki = Muzaki::firstOrCreate(
+                ['name' => $data['muzaki_name']],
+                ['identity_number' => $data['donor_nik'] ?? null]
+            );
             $data['muzaki_id'] = $muzaki->id;
         }
 
@@ -119,6 +123,7 @@ class TransactionController extends Controller
             'date'           => 'required|date',
             'coa_id'         => 'required|exists:chart_of_accounts,id',
             'muzaki_id'      => 'nullable|exists:muzakis,id',
+            'donor_nik'      => 'nullable|string|max:20',
             'program_id'     => 'nullable|exists:programs,id',
             'amount'         => 'required|numeric|min:1',
             'payment_method' => 'required|in:tunai,transfer',

@@ -12,13 +12,17 @@ class Disbursement extends Model
     use SoftDeletes, HasProofFile;
 
     protected $fillable = [
-        'voucher_number', 'program_id', 'coa_id', 'recipient_name',
+        'voucher_number', 'program_id', 'program_code', 'program_type', 'coa_id',
+        'recipient_name', 'recipient_kk', 'recipient_nik',
+        'ktp_address', 'ktp_subdistrict', 'domicile_address', 'domicile_subdistrict',
+        'birth_date', 'gender', 'religion',
         'amount', 'date', 'payment_method', 'description', 'classification', 'proof_path', 'recorded_by',
     ];
 
     protected $casts = [
-        'date'   => 'date',
-        'amount' => 'decimal:2',
+        'date'       => 'date',
+        'birth_date' => 'date',
+        'amount'     => 'decimal:2',
     ];
 
     public function program(): BelongsTo
@@ -34,5 +38,23 @@ class Disbursement extends Model
     public function recordedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    public function getProgramTypeLabelAttribute(): string
+    {
+        return match ($this->program_type) {
+            'langsung'       => 'Langsung',
+            'tidak_langsung' => 'Tidak Langsung',
+            default          => '—',
+        };
+    }
+
+    public function getGenderLabelAttribute(): string
+    {
+        return match ($this->gender) {
+            'L' => 'Laki-laki',
+            'P' => 'Perempuan',
+            default => $this->gender ?: '—',
+        };
     }
 }
